@@ -7,8 +7,20 @@
 typedef struct {
     size_t size;
     char *head;
-    char *ptr;
+    size_t ptr;
 } mem;
+
+mem init(size_t size) {
+    mem m;
+    m.head = (char*)calloc(size, 1);
+    m.ptr = 0;
+    if (m.head == NULL) {
+        m.size = 0;
+    } else {
+        m.size = size;
+    }
+    return m;
+}
 
 /* build_jump_table: jump[i] is the matching bracket of inst[i] */
 static size_t *build_jump_table(const char *inst, size_t len) {
@@ -38,10 +50,10 @@ int exec(const char *inst, mem *target) {
     for (size_t pc = 0; pc < len; pc++) {
         switch (inst[pc]) {
         case '+':
-            (*target->ptr)++;
+            (target->head[target->ptr])++;
             break;
         case '-':
-            (*target->ptr)--;
+            (target->head[target->ptr])--;
             break;
         case '>':
             (target->ptr)++;
@@ -50,16 +62,16 @@ int exec(const char *inst, mem *target) {
             (target->ptr)--;
             break;
         case '.':
-            putchar((int)*target->ptr);
+            putchar((int)target->head[target->ptr]);
             break;
         case ',':
-            *target->ptr = (char)getchar();
+            target->head[target->ptr] = (char)getchar();
             break;
         case '[':
-            if (*target->ptr == 0) pc = jump[pc];
+            if (target->head[target->ptr] == 0) pc = jump[pc];
             break;
         case ']':
-            if (*target->ptr != 0) pc = jump[pc];
+            if (target->head[target->ptr] != 0) pc = jump[pc];
             break;
         default:
             break;
@@ -71,12 +83,7 @@ int exec(const char *inst, mem *target) {
 }
 
 int main() {
-    char m_head[100] = {0};   /* BF 语义要求纸带初始全为 0 */
-    mem m = {
-        .head = m_head,
-        .ptr = m_head,
-        .size = 100,
-    };
+    mem m = init(100);
     exec("++++++++++[>+++++++>++++++++++>+++<<<-]>++.>+.+++++++..+++.>++.<<+++++++++++++++.>.+++.------.--------.>+.", &m);
     return 0;
 }
